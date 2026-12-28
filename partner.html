@@ -19,7 +19,7 @@ document.getElementById('go').onclick=async()=>{
   client_id:'e81a39d0-e425-4e3f-818d-ebbed355cadd',
   client_secret:document.getElementById('secret').value.trim(),
   audience:'https://fleet-api.prd.na.vn.cloud.tesla.com',
-  scope:'openid vehicle_device_data vehicle_location vehicle_charging_cmds'});
+  scope:'openid vehicle_device_data vehicle_cmds vehicle_charging_cmds'});
  try{
   const r=await fetch('https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token',
    {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
