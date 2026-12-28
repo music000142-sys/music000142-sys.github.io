@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mongsil Car Ledger 등록 도우미</title>
+<style>body{font-family:-apple-system,sans-serif;margin:24px;line-height:1.6}input,textarea,button{width:100%;font-size:16px;padding:12px;margin:8px 0;box-sizing:border-box}button{background:#3e6ae1;color:#fff;border:0;border-radius:8px}</style>
+</head><body>
+<h2>테슬라 지역 등록 도우미</h2>
+<p>비밀키는 이 기기에서 테슬라로만 전송됩니다. 다른 곳에 저장되지 않습니다.</p>
+<label>클라이언트 비밀키</label>
+<input id="secret" type="password" autocomplete="off">
+<button id="go">등록용 토큰 만들기</button>
+<p id="msg"></p>
+<label>만들어진 토큰 (복사해서 안전한 입력창에 붙여 넣으세요)</label>
+<textarea id="token" rows="6" readonly></textarea>
+<button id="copy">토큰 복사</button>
+<script>
+document.getElementById('go').onclick=async()=>{
+ const msg=document.getElementById('msg');msg.textContent='만드는 중...';
+ const body=new URLSearchParams({grant_type:'client_credentials',
+  client_id:'e81a39d0-e425-4e3f-818d-ebbed355cadd',
+  client_secret:document.getElementById('secret').value.trim(),
+  audience:'https://fleet-api.prd.na.vn.cloud.tesla.com',
+  scope:'openid vehicle_device_data vehicle_location vehicle_charging_cmds'});
+ try{
+  const r=await fetch('https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token',
+   {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+  const d=await r.json();
+  if(d.access_token){document.getElementById('token').value=d.access_token;
+   msg.textContent='완료! 아래 토큰을 복사하세요.';}
+  else msg.textContent='실패: '+(d.error_description||d.error||r.status);
+ }catch(e){msg.textContent='실패: '+e.message;}
+};
+document.getElementById('copy').onclick=async()=>{
+ const t=document.getElementById('token');t.select();
+ try{await navigator.clipboard.writeText(t.value);
+ document.getElementById('msg').textContent='복사됐어요.';}
+ catch(e){document.execCommand('copy');}
+};
+</script></body></html>
